@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-3-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsco3",
+  "ontologySha256": "a91a2abe42717ed5016e35751f34251d442d1c10f1567132f621e2beb3f6c51a",
+  "ontologyMetadataSha256": "cce70e8f05c3c6265c18aad9ed26fe2afa6090d35c51364c3b7615e9fe2f8551",
+  "sdkTreeSha256": "eb1ea0f4a2d3e5b22d3305ea64afcb9572134b5489f198e73998c60579b137f2",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "459cb0b7ce8aaea09a17a6d02ce42246c8ebcce5d0370410dfb9687fa8319941"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "99c094bdd960bd9d06d2e430635f8fecb3787a3e1464d595e4151bf8fceadf6d"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "b5a408cb00824bb03c13e185ecf35281af24ac80006a121e07b68b16685ba24b"
+    },
+    {
+      "path": "sdk/ontology/actions/closeOperatorConsoleSession.ts",
+      "sha256": "ff904c1c2d18e0ddf57a2419cdbd2c169bb50a793e6d66ddccc2549fac08ccb6"
+    },
+    {
+      "path": "sdk/ontology/actions/confirmTestKitDelivery.ts",
+      "sha256": "757c0c9a0a658965485fc624c56dfd2d2c715b459f00385fcfd9a3b0d5ceb10a"
+    },
+    {
+      "path": "sdk/ontology/actions/deployHermesProfile.ts",
+      "sha256": "968e0f57df8d61b355959ddb8f38b02b456dcde7af2852043260c0a524216731"
+    },
+    {
+      "path": "sdk/ontology/actions/registerTechnicianProfile.ts",
+      "sha256": "4bfcb644f18c6ddc59e6d725db451c22f619907413166ccfa9a0c2102fbab8b2"
+    },
+    {
+      "path": "sdk/ontology/actions/updateCalibrationStatus.ts",
+      "sha256": "cc8d8b9afa087963ac099fbb1855e7da857d8d0174daf2304b60e7bab4ed1d3e"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyEvidenceRecord.ts",
+      "sha256": "0196181324fdfccd7933261ffe89fc148a1faff72e9ad90445e9122c62bcbe0e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a4acd8a7071ce71a131fa0f5994f8b6d7a2360277921241b59b3fb2127a12ed2"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "15dd406f777ecf70afd62d02c658c057537497394386cd5471aca1b34f9778e1"
+    },
+    {
+      "path": "sdk/ontology/objects/CalibrationStandard.ts",
+      "sha256": "751e81dc72986b9fcc948676d985b716f6792280524beb86be09b5f77904840f"
+    },
+    {
+      "path": "sdk/ontology/objects/EvidenceRecord.ts",
+      "sha256": "94b395147df316aa2e04e752bd607480b888b5e5f0690bcbfe3c9f7fd2bac2fa"
+    },
+    {
+      "path": "sdk/ontology/objects/HermesProfile.ts",
+      "sha256": "c0afe95727beda3872cc733bef76c845e3aa7fce8a9abbf5367d8c949f159eba"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorConsoleSession.ts",
+      "sha256": "6e00d9116288259d49269bf183ff3bcf06ee816b9d156efdcd90c3738f8fd78a"
+    },
+    {
+      "path": "sdk/ontology/objects/TechnicianProfile.ts",
+      "sha256": "062ad7440c5b348af6a2e7c5470ed71790f642ff26c45da23c95516c9faa79bd"
+    },
+    {
+      "path": "sdk/ontology/objects/TestKitDelivery.ts",
+      "sha256": "559b78a9221cf21e1618cf51c0ee2d4501ee3211d320e6cd610518ab4a42cfd6"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
