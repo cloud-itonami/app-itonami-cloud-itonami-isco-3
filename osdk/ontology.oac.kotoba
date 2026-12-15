@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.isco3technicians.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3")
+  (:iri-base "https://itonami.cloud/ns/isco3-technicians#")
+
+  (class :isco3-technicians/TechnicianProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/iscoCode :isco3-technicians/displayName :isco3-technicians/regionCode :isco3-technicians/certificationLevel :isco3-technicians/activeStatus :isco3-technicians/registeredAt])
+    (:invariant "Every TechnicianProfile must carry a valid ISCO-08 occupation code in major group 3 and a certificationLevel between 1 and 4.")
+    (:meaning "governor"))
+
+  (class :isco3-technicians/CalibrationStandard
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/standardCode :isco3-technicians/instrumentType :isco3-technicians/toleranceRange :isco3-technicians/lastCalibratedAt :isco3-technicians/expired])
+    (:invariant "A CalibrationStandard cannot be marked expired unless its lastCalibratedAt is older than the configured tolerance window.")
+    (:meaning "audit-ledger"))
+
+  (class :isco3-technicians/TestKitDelivery
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/kitIdentifier :isco3-technicians/destinationSite :isco3-technicians/itemCount :isco3-technicians/shippedAt :isco3-technicians/deliveredStatus])
+    (:invariant "An EvidenceRecord is only considered verified when its hashDigest matches the source artifact and its sourceScript is in the approved allowl")
+    (:meaning "audit-ledger"))
+
+  (class :isco3-technicians/EvidenceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/evidenceType :isco3-technicians/sourceScript :isco3-technicians/hashDigest :isco3-technicians/capturedAt :isco3-technicians/verified])
+    (:invariant "A TestKitDelivery cannot be confirmed as delivered unless the deliveringTechnician has an activeStatus of true.")
+    (:meaning "governor"))
+
+  (class :isco3-technicians/OperatorConsoleSession
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/sessionToken :isco3-technicians/consoleVersion :isco3-technicians/interactionCount :isco3-technicians/startedAt :isco3-technicians/isActive])
+    (:invariant "An OperatorConsoleSession must be closed within 30 minutes of startedAt or it is automatically deactivated.")
+    (:meaning "governor"))
+
+  (class :isco3-technicians/HermesProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:isco3-technicians/DomainGovernedArtifact])
+    (:primary-key :isco3-technicians/entityId)
+    (:required [:isco3-technicians/entityId :isco3-technicians/profileSlug :isco3-technicians/soulDirective :isco3-technicians/cronJobCount :isco3-technicians/enabled :isco3-technicians/deployedAt])
+    (:invariant "A HermesProfile cannot be deployed unless its soulDirective resolves to a valid SOUL.md file within the hermes/profiles directory.")
+    (:meaning "governor"))
+
+  (relation :isco3-technicians/technicianAssignedToCalibration
+    (:from :isco3-technicians/TechnicianProfile)
+    (:to :isco3-technicians/CalibrationStandard)
+    (:foreign-key :isco3-technicians/entityId))
+
+  (relation :isco3-technicians/technicianOperatesConsole
+    (:from :isco3-technicians/TechnicianProfile)
+    (:to :isco3-technicians/OperatorConsoleSession)
+    (:foreign-key :isco3-technicians/entityId))
+
+  (relation :isco3-technicians/calibrationProducesEvidence
+    (:from :isco3-technicians/CalibrationStandard)
+    (:to :isco3-technicians/EvidenceRecord)
+    (:foreign-key :isco3-technicians/entityId))
+
+  (relation :isco3-technicians/testKitDeliveredByTechnician
+    (:from :isco3-technicians/TechnicianProfile)
+    (:to :isco3-technicians/TestKitDelivery)
+    (:foreign-key :isco3-technicians/entityId))
+
+  (relation :isco3-technicians/hermesProfileMonitorsTechnician
+    (:from :isco3-technicians/HermesProfile)
+    (:to :isco3-technicians/TechnicianProfile)
+    (:foreign-key :isco3-technicians/entityId))
+
+  (action :isco3-technicians/register-technician-profile
+    (:target :isco3-technicians/TechnicianProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new TechnicianProfile record with ISCO-08 occupation code and certification level."))
+
+  (action :isco3-technicians/update-calibration-status
+    (:target :isco3-technicians/CalibrationStandard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a CalibrationStandard as expired or renews its lastCalibratedAt timestamp."))
+
+  (action :isco3-technicians/confirm-test-kit-delivery
+    (:target :isco3-technicians/TestKitDelivery)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the deliveredStatus flag to true and records the delivery confirmation timestamp."))
+
+  (action :isco3-technicians/verify-evidence-record
+    (:target :isco3-technicians/EvidenceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates the hashDigest of an EvidenceRecord and sets the verified flag to true."))
+
+  (action :isco3-technicians/close-operator-console-session
+    (:target :isco3-technicians/OperatorConsoleSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivates an OperatorConsoleSession by setting isActive to false."))
+
+  (action :isco3-technicians/deploy-hermes-profile
+    (:target :isco3-technicians/HermesProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a HermesProfile and records the deployment timestamp for automated technician monitoring."))
+
+)
