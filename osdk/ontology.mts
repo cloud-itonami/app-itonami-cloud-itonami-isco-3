@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,292 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objTechnicianProfile = defineObject({
-  apiName: "TechnicianProfile",
-  displayName: "Technician Profile",
-  pluralDisplayName: "Technician Profiles",
-  description: "A registered technician or associate professional operating within the ISCO major group 3 domain.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsco3SchemeEntry = defineObject({
+  apiName: "Isco3SchemeEntry",
+  displayName: "ISCO-3 Scheme Entry",
+  pluralDisplayName: "ISCO-3 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISCO-3).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    iscoCode: str(),
-    displayName: str(),
-    regionCode: str(),
-    certificationLevel: int(),
-    activeStatus: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCalibrationStandard = defineObject({
-  apiName: "CalibrationStandard",
-  displayName: "Calibration Standard",
-  pluralDisplayName: "Calibration Standards",
-  description: "A calibration standard record used in physics.edn cases such as calibration-standard-setup.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsco3ConceptNode = defineObject({
+  apiName: "Isco3ConceptNode",
+  displayName: "ISCO-3 Concept Node",
+  pluralDisplayName: "ISCO-3 Concept Nodes",
+  description: "Deterministic classification node implementing oac.ShokugyoGyoseiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    standardCode: str(),
-    instrumentType: str(),
-    toleranceRange: dbl(),
-    lastCalibratedAt: ts(),
-    expired: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTestKitDelivery = defineObject({
-  apiName: "TestKitDelivery",
-  displayName: "Test Kit Delivery",
-  pluralDisplayName: "Test Kit Deliverys",
-  description: "A test-kit delivery record corresponding to the test-kit-delivery case in physics.edn.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsco3CrosswalkEdge = defineObject({
+  apiName: "Isco3CrosswalkEdge",
+  displayName: "ISCO-3 Crosswalk Edge",
+  pluralDisplayName: "ISCO-3 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISCO-3 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    kitIdentifier: str(),
-    destinationSite: str(),
-    itemCount: int(),
-    shippedAt: ts(),
-    deliveredStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objEvidenceRecord = defineObject({
-  apiName: "EvidenceRecord",
-  displayName: "Evidence Record",
-  pluralDisplayName: "Evidence Records",
-  description: "An evidence artifact produced by the isco3_evidence scripts (CLJS or Python) for audit-ledger compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsco3Receipt = defineObject({
+  apiName: "Isco3Receipt",
+  displayName: "ISCO-3 Yataverse Receipt",
+  pluralDisplayName: "ISCO-3 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISCO-3.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    evidenceType: str(),
-    sourceScript: str(),
-    hashDigest: str(),
-    capturedAt: ts(),
-    verified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objOperatorConsoleSession = defineObject({
-  apiName: "OperatorConsoleSession",
-  displayName: "Operator Console Session",
-  pluralDisplayName: "Operator Console Sessions",
-  description: "A session record for the operator-console.html sample, tracking technician console interactions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sessionToken: str(),
-    consoleVersion: str(),
-    interactionCount: int(),
-    startedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objHermesProfile = defineObject({
-  apiName: "HermesProfile",
-  displayName: "Hermes Bot Profile",
-  pluralDisplayName: "Hermes Bot Profiles",
-  description: "A Hermes bot profile configuration (hermes/profiles/itonami-isco-3) governing automated technician workflows.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    profileSlug: str(),
-    soulDirective: str(),
-    cronJobCount: int(),
-    enabled: bool(),
-    deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkTechnicianAssignedToCalibration = defineLink({
-  apiName: "technicianAssignedToCalibration",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objTechnicianProfile,
+    object: objIsco3SchemeEntry,
     metadata: {
-      apiName: "calibrationStandards",
-      displayName: "calibrationStandards",
-      pluralDisplayName: "calibrationStandards",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCalibrationStandard,
+    object: objIsco3ConceptNode,
     metadata: {
-      apiName: "assignedTechnicians",
-      displayName: "assignedTechnicians",
-      pluralDisplayName: "assignedTechnicians",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkTechnicianOperatesConsole = defineLink({
-  apiName: "technicianOperatesConsole",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objTechnicianProfile,
+    object: objIsco3ConceptNode,
     metadata: {
-      apiName: "consoleSessions",
-      displayName: "consoleSessions",
-      pluralDisplayName: "consoleSessions",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOperatorConsoleSession,
+    object: objIsco3CrosswalkEdge,
     metadata: {
-      apiName: "operatingTechnician",
-      displayName: "operatingTechnician",
-      pluralDisplayName: "operatingTechnician",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkCalibrationProducesEvidence = defineLink({
-  apiName: "calibrationProducesEvidence",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objCalibrationStandard,
+    object: objIsco3SchemeEntry,
     metadata: {
-      apiName: "evidenceRecords",
-      displayName: "evidenceRecords",
-      pluralDisplayName: "evidenceRecords",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEvidenceRecord,
+    object: objIsco3Receipt,
     metadata: {
-      apiName: "sourceCalibration",
-      displayName: "sourceCalibration",
-      pluralDisplayName: "sourceCalibration",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkTestKitDeliveredByTechnician = defineLink({
-  apiName: "testKitDeliveredByTechnician",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isco3ToRepositoryAnchor",
   one: {
-    object: objTechnicianProfile,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "testKitDeliveries",
-      displayName: "testKitDeliveries",
-      pluralDisplayName: "testKitDeliveries",
+      apiName: "isco3GovernedRecords",
+      displayName: "isco3GovernedRecords",
+      pluralDisplayName: "isco3GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTestKitDelivery,
+    object: objIsco3SchemeEntry,
     metadata: {
-      apiName: "deliveringTechnician",
-      displayName: "deliveringTechnician",
-      pluralDisplayName: "deliveringTechnician",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkHermesProfileMonitorsTechnician = defineLink({
-  apiName: "hermesProfileMonitorsTechnician",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isco3ToCanonicalParent",
   one: {
-    object: objHermesProfile,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "monitoredTechnicians",
-      displayName: "monitoredTechnicians",
-      pluralDisplayName: "monitoredTechnicians",
+      apiName: "isco3SchemeItems",
+      displayName: "isco3SchemeItems",
+      pluralDisplayName: "isco3SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTechnicianProfile,
+    object: objIsco3SchemeEntry,
     metadata: {
-      apiName: "governingHermesProfile",
-      displayName: "governingHermesProfile",
-      pluralDisplayName: "governingHermesProfile",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterTechnicianProfile = defineCreateObjectAction({
-  objectType: objTechnicianProfile,
-  apiName: "register-technician-profile",
-  displayName: "Register Technician Profile",
-  description: "Creates a new TechnicianProfile record with ISCO-08 occupation code and certification level.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsco3SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISCO-3 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    iscoCode: reqStr(),
-    displayName: reqStr(),
-    regionCode: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -323,17 +363,17 @@ export const actionRegisterTechnicianProfile = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateCalibrationStatus = defineCreateObjectAction({
-  objectType: objCalibrationStandard,
-  apiName: "update-calibration-status",
-  displayName: "Update Calibration Status",
-  description: "Marks a CalibrationStandard as expired or renews its lastCalibratedAt timestamp.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsco3ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISCO-3 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    standardCode: reqStr(),
-    instrumentType: reqStr(),
-    toleranceRange: reqDbl(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -342,74 +382,17 @@ export const actionUpdateCalibrationStatus = defineCreateObjectAction({
   },
 });
 
-export const actionConfirmTestKitDelivery = defineCreateObjectAction({
-  objectType: objTestKitDelivery,
-  apiName: "confirm-test-kit-delivery",
-  displayName: "Confirm Test Kit Delivery",
-  description: "Sets the deliveredStatus flag to true and records the delivery confirmation timestamp.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsco3CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISCO-3.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    kitIdentifier: reqStr(),
-    destinationSite: reqStr(),
-    itemCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyEvidenceRecord = defineCreateObjectAction({
-  objectType: objEvidenceRecord,
-  apiName: "verify-evidence-record",
-  displayName: "Verify Evidence Record",
-  description: "Validates the hashDigest of an EvidenceRecord and sets the verified flag to true.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    evidenceType: reqStr(),
-    sourceScript: reqStr(),
-    hashDigest: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCloseOperatorConsoleSession = defineCreateObjectAction({
-  objectType: objOperatorConsoleSession,
-  apiName: "close-operator-console-session",
-  displayName: "Close Operator Console Session",
-  description: "Deactivates an OperatorConsoleSession by setting isActive to false.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sessionToken: reqStr(),
-    consoleVersion: reqStr(),
-    interactionCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployHermesProfile = defineCreateObjectAction({
-  objectType: objHermesProfile,
-  apiName: "deploy-hermes-profile",
-  displayName: "Deploy Hermes Profile",
-  description: "Enables a HermesProfile and records the deployment timestamp for automated technician monitoring.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    profileSlug: reqStr(),
-    soulDirective: reqStr(),
-    cronJobCount: reqInt(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
