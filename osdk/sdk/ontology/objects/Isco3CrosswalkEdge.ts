@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CalibrationStandard } from './CalibrationStandard.js';
-import type { OperatorConsoleSession } from './OperatorConsoleSession.js';
-import type { TestKitDelivery } from './TestKitDelivery.js';
-import type { HermesProfile } from './HermesProfile.js';
+import type { Isco3ConceptNode } from './Isco3ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,42 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TechnicianProfile {
+export namespace Isco3CrosswalkEdge {
   export type PropertyKeys =
-    | 'activeStatus'
-    | 'certificationLevel'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'displayName'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'iscoCode'
-    | 'regionCode'
-    | 'registeredAt'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly calibrationStandards: CalibrationStandard.ObjectSet;
-    readonly consoleSessions: OperatorConsoleSession.ObjectSet;
-    readonly governingHermesProfile: $SingleLinkAccessor<HermesProfile>;
-    readonly testKitDeliveries: TestKitDelivery.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isco3ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeStatus: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CertificationLevel'
+     *   display name: 'ConceptNodeId'
      */
-    readonly certificationLevel: $PropType['integer'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,21 +58,15 @@ export namespace TechnicianProfile {
     /**
      *   property status: active
      *
-     *   display name: 'DisplayName'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly displayName: $PropType['string'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -93,21 +82,33 @@ export namespace TechnicianProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IscoCode'
+     *   display name: 'MappingRelation'
      */
-    readonly iscoCode: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly regionCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,35 +124,35 @@ export namespace TechnicianProfile {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TechnicianProfile, TechnicianProfile.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3CrosswalkEdge, Isco3CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TechnicianProfile.Props = keyof TechnicianProfile.Props,
-  > = $Osdk.Instance<TechnicianProfile, OPTIONS, K>;
+    K extends keyof Isco3CrosswalkEdge.Props = keyof Isco3CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco3CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TechnicianProfile.Props = keyof TechnicianProfile.Props,
+    K extends keyof Isco3CrosswalkEdge.Props = keyof Isco3CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TechnicianProfile extends $ObjectTypeDefinition {
+export interface Isco3CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TechnicianProfile';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco3CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TechnicianProfile.ObjectSet;
-    props: TechnicianProfile.Props;
-    linksType: TechnicianProfile.Links;
-    strictProps: TechnicianProfile.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TechnicianProfile';
-    description: 'A registered technician or associate professional operating within the ISCO major group 3 domain.';
-    displayName: 'Technician Profile';
+    objectSet: Isco3CrosswalkEdge.ObjectSet;
+    props: Isco3CrosswalkEdge.Props;
+    linksType: Isco3CrosswalkEdge.Links;
+    strictProps: Isco3CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco3CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-3 concepts to external registries.';
+    displayName: 'ISCO-3 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -159,33 +160,30 @@ export interface TechnicianProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      calibrationStandards: $ObjectMetadata.Link<CalibrationStandard, true>;
-      consoleSessions: $ObjectMetadata.Link<OperatorConsoleSession, true>;
-      governingHermesProfile: $ObjectMetadata.Link<HermesProfile, false>;
-      testKitDeliveries: $ObjectMetadata.Link<TestKitDelivery, true>;
+      sourceConcept: $ObjectMetadata.Link<Isco3ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CertificationLevel'
+       *   display name: 'ConceptNodeId'
        */
-      certificationLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,21 +193,15 @@ export interface TechnicianProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DisplayName'
+       *   display name: 'CrosswalkEdgeId'
        */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,21 +217,33 @@ export interface TechnicianProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IscoCode'
+       *   display name: 'MappingRelation'
        */
-      iscoCode: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -253,21 +257,21 @@ export interface TechnicianProfile extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.TechnicianProfile';
+    rid: 'ri.Isco3CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TechnicianProfile = {
+export const Isco3CrosswalkEdge = {
   type: 'object',
-  apiName: 'TechnicianProfile',
+  apiName: 'Isco3CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TechnicianProfile',
+    rid: 'ri.Isco3CrosswalkEdge',
   },
-} satisfies TechnicianProfile & { internalDoNotUseMetadata: { rid: string } } as TechnicianProfile;
+} satisfies Isco3CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco3CrosswalkEdge;
